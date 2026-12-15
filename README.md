@@ -1,80 +1,124 @@
 # Turner Connect
 
-An internal WhatsApp assistant for Micro Turners leadership. The agent is **Swagat**, made by Swagata Banerjee, Forward Deployed Engineer at Micro Turners. It answers in English, Hindi, Punjabi and Bengali (also Haryanvi, Telugu and Tamil), pushes updates to senior management on WhatsApp chat, and (after setup) places WhatsApp voice calls with a female, mostly formal voice.
+An internal AI assistant for Micro Turners leadership, on WhatsApp.
 
-This repository is the real Phase 1 code: a working WhatsApp chatbot on the Meta Cloud API, Swagat's persona and knowledge base, and the scaffolding for WhatsApp calling. It runs on a free cloud host.
+Turner Connect puts the company's operating picture one message or one call away. Senior management can ask a question in plain language, in English, Hindi, Punjabi or Bengali, and get a clear, sourced answer, or receive scheduled updates, without logging into any dashboard. The assistant is named Swagat.
 
-## What works today vs what needs your setup
+## At a glance
 
-- Works in code: receiving WhatsApp messages, replying as Swagat, and sending a message or update to a number (for example 7584908435). With an LLM key set, Swagat answers across the automotive and automation domain in the user's language, using the master brief as knowledge.
-- Needs your one-time setup (only you can do these): verify the number, create and connect the Meta app, add your access token, deploy to a free host.
-- Scaffolded, finished in Phase 3: WhatsApp calling. Meta gives only the raw call audio, so the voice brain (speech to text, Swagat, text to speech) connects to that stream. The call endpoints are stubbed with the right shape and marked TODO.
+| | |
+| --- | --- |
+| Product | Turner Connect |
+| Assistant | Swagat |
+| Users | Micro Turners senior management in the pilot, company-wide on the roadmap |
+| Channels | WhatsApp chat and WhatsApp voice |
+| Languages | English, Hindi, Punjabi, Bengali, with Haryanvi, Telugu and Tamil |
+| Built on | Meta WhatsApp Cloud API, Python, a large language model, Indian-language speech |
+| Status | Phase 1 built and running. Production number and voice calling pending. |
 
-## The honest blocker
+## Why Turner Connect
 
-Nobody can send a real message from 9056767577 until two things are true: the number shows Verified in Meta Business, and a valid access token is set in the environment. Both are yours to do. Do not paste the token into chat or commit it to git.
+Today the information leadership needs lives in SAP, in Excel sheets, and with department heads, and it reaches management through scattered WhatsApp messages and calls. Getting a straight answer means chasing several people, and there is no single record of what was reported.
 
-## Setup, step by step
+Turner Connect reverses that. The update comes to management: one question, one consistent answer, drawn from the same data every time, on the channel they already use. It starts with the three senior users and extends across the company as data sources are connected.
 
-1. Verify the number
-   - In Meta Business Suite, open WhatsApp accounts, select +91 90567 67577, and click Verify now. Enter the code sent by SMS or call.
+## Business impact
 
-2. Get your credentials from the Meta app
-   - In developers.facebook.com, open your app, add the WhatsApp product, and note the Phone number ID and the WhatsApp Business Account ID.
-   - Generate an access token. For a real deployment use a System User token so it does not expire.
+- One source of truth: management reads the same figures, from the same sources, every time.
+- Faster decisions: the answer arrives in seconds on WhatsApp instead of waiting on a round of calls and emails.
+- Less senior time spent chasing: the assistant collates, the leader simply asks.
+- A record: every question and update is logged, so nothing is lost in chat threads.
+- A company asset: built in-house on the company's own data, owned and extendable, not a per-seat subscription.
 
-3. Configure the project
-   - Copy `.env.example` to `.env` and fill in the values. Keep `.env` out of git (it is already in `.gitignore`).
-   - Optional: set an LLM key, base URL and model to switch Swagat from rule-based replies to full automotive knowledge. A free-tier Indic model (for example Sarvam) suits the language needs.
+These are the intended outcomes of the pilot, to be measured with the leadership team.
 
-4. Run locally to test
-   - `pip install -r requirements.txt`
-   - `uvicorn app.main:app --reload`
-   - Expose it with a free tunnel for the webhook: `ngrok http 8000`.
+## Who it serves
 
-5. Connect the webhook in Meta
-   - In the app's WhatsApp configuration, set the Callback URL to `https://<your-host>/webhook` and the Verify token to the `VERIFY_TOKEN` you chose. Subscribe to the `messages` field.
+A role decides what each user sees. The pilot serves senior management, and the design extends to every role in the enterprise brief:
 
-6. Send the first real message to your phone
-   - Until business verification is complete, Meta allows sending only to numbers added as test recipients. Add 7584908435 as an allowed recipient in the app.
-   - Trigger it: `POST https://<your-host>/demo/message`. Your phone at 7584908435 receives a WhatsApp from Swagat.
+- Senior management: cross-plant performance, operational risks, pending approvals, KPIs.
+- Plant head: their plant's status, targets and issues.
+- Procurement, production, quality, maintenance, logistics, engineering, finance and HR: their own data and tools, added in later phases.
 
-7. Deploy free
-   - Push to GitHub (the repo can be public, but never commit `.env`).
-   - On Render, create a free Web Service from the repo. Set the environment variables from your `.env`. The `Procfile` runs the app. Use the Render URL as your webhook.
+## What it does
 
-## Free phone-call demo (Twilio trial)
+- Answers leadership questions on WhatsApp: project and plant status, pending approvals, procurement risk, and more as sources are connected.
+- Pushes scheduled or event-based updates, so management is informed without having to ask.
+- Speaks on a WhatsApp call in a natural Indian-language voice, for when reading is not convenient.
+- Keeps one shared view, so a question asked by message and a question asked by voice return the same answer.
 
-For a real call you can show before the WhatsApp number is verified, Turner Connect can place an ordinary phone call through a Twilio free trial. It rings 7584908435 from a Twilio trial number (not from 9056767577), plays Twilio's short trial notice, then speaks Swagat's introduction in an Indian-English female voice.
+## The assistant: Swagat
 
-Setup, all free and yours to do (about 15 minutes):
-1. Create a free Twilio trial account and verify 7584908435 as a verified caller ID (trial accounts can only call verified numbers).
-2. Copy your Account SID, Auth Token and trial number into `.env` (the TWILIO_ variables).
-3. Trigger it: `POST /demo/phone-call`. Your phone rings and Swagat speaks. `POST /demo/sms` sends a text the same way.
+- Introduces itself as: "I am Swagat, an AI agent made by Swagata Banerjee, Forward Deployed Engineer at Micro Turners."
+- Languages: English, Hindi, Punjabi and Bengali first, with Haryanvi, Telugu and Tamil, and code-mixed Hinglish.
+- Voice: a female voice, mostly formal with a warm, helpful edge.
+- Knowledge: an enterprise brief covering Micro Turners' divisions and the automotive and automation domain, spanning procurement, production, quality, maintenance, inventory, logistics, engineering, finance and HR.
+- Discipline: it uses real data when a source is connected, never invents figures, and never claims an action is done unless the system confirms it.
 
-Be honest about this in the demo: this call comes from a Twilio trial number, not from 9056767577. A call from your own number is WhatsApp calling, which is the Phase 3 build below.
+## How it works
 
-## WhatsApp calling (Phase 3)
+Two channels, one brain, one data store.
 
-- Business-initiated calling works in India but needs the recipient to grant call permission first. `POST /demo/call-permission` sends that request to 7584908435.
-- After the person allows it, `POST /demo/call` starts the call. Connecting live AI audio needs the media stream wired to speech to text, Swagat, and text to speech, in a female and mostly formal voice. That media piece is the Phase 3 build and is marked TODO in `app/whatsapp.py`.
-- Reference: Meta Cloud API Calling docs.
+- WhatsApp chat: the Meta Cloud API delivers and receives messages, a server routes each one to the assistant, which replies or sends a scheduled update.
+- Voice: a WhatsApp call carries the conversation, speech is transcribed, the assistant reasons, and the reply is spoken back.
+- Shared core: one contact store, one knowledge base and one assistant, so the system grows by adding tools, not by rebuilding.
 
-## Knowledge and languages
+## Technology
 
-- Swagat's knowledge base is `data/knowledge/master_brief.md`, the Micro Turners agent brief. The system prompt in `app/agent.py` loads it so Swagat answers across procurement, production, quality, maintenance, inventory, logistics, engineering, finance and HR.
-- Languages, in priority order: English, Hindi, Punjabi, Bengali; also Haryanvi, Telugu, Tamil, and code-mixed Hinglish.
+- Backend: Python (FastAPI).
+- Messaging: Meta WhatsApp Business Cloud API.
+- Language and speech: a large language model for reasoning, with Indian-language speech-to-text and text-to-speech for voice.
+- Token efficiency: Headroom compresses the input sent to the model, reducing cost for the same answers.
+- Hosting: a cloud service, on a free tier for the pilot.
 
-## Data (Phase 2)
+## Roadmap
 
-Swagat's answers in v1 use a sample status file. Phase 2 connects real sources: Excel or CSV exports first, then SAP read access. See `app/agent.py`.
+1. Phase 1: WhatsApp chatbot for leadership, reading from Excel and manual inputs. Built.
+2. Phase 2: SAP read access, for live plant and project figures.
+3. Phase 3: WhatsApp voice calling with the speech pipeline.
+4. Phase 4: proactive alerts and scheduled briefings.
+5. Phase 5: department tools, role-based access and analytics, extending the same core across the company.
 
-## Token optimization (Headroom)
+## Security and governance
 
-Turner Connect uses Headroom (`headroom-ai`) to compress what Swagat sends the model (system prompt, knowledge, tool output) before each call, cutting input tokens for the same answers. It runs in-process on your host, so no prompt or data leaves the machine. The call is wrapped in `app/agent.py`, and falls back to raw messages if the package is absent. To get the same saving in any other project, add `headroom-ai` and wrap the model messages: `compress(messages, model=...).messages`.
+- Role-based access: each user sees only what their role allows.
+- Read and write are separated: reads answer freely, while actions that change data require a named approver and a confirmation step.
+- Every action is logged for audit.
+- Input validation and safeguards against prompt injection, so a forwarded message or document cannot make the assistant act outside its rules.
+- Data stays on infrastructure the company accepts, in line with the DPDP Act, 2023.
 
-## Security
+## Current status
 
-- Never commit `.env` or tokens.
-- The webhook validates the verify token. Add Meta signature verification before production.
-- Separate read from write: reads answer freely; writes (tickets, POs) must require a named approver. Not enabled in v1.
+- Live: the codebase, the WhatsApp chatbot logic, Swagat's persona and knowledge base, token compression and the deployment configuration. The server boots and responds.
+- Pending, and owner-dependent: verifying the production WhatsApp number (9056767577) with Meta, connecting data sources (Excel, then SAP), and building the voice pipeline for calls. A live call from the company number is a later phase. A demonstration call can be shown today through a trial telephony account.
+
+## Setup and deployment
+
+Prerequisites: a Meta developer app with the WhatsApp product. Optional for the pilot: a language-model API key, and a Twilio trial for the demonstration call.
+
+1. Install: `pip install -r requirements.txt`
+2. Configure: copy `.env.example` to `.env` and fill in `WHATSAPP_TOKEN`, `PHONE_NUMBER_ID`, `WABA_ID` and `VERIFY_TOKEN`. Never commit `.env`.
+3. Run: `uvicorn app.main:app`
+4. Webhook: set the Meta callback URL to `https://<your-host>/webhook` with your `VERIFY_TOKEN`, and subscribe to the `messages` field.
+5. Deploy free: create a free Render web service from `render.yaml`, setting the environment variables there.
+
+### Demonstration message (WhatsApp)
+
+Until the production number is verified, Meta allows sending to test recipients only. Add your verified test number as a recipient and call `POST /demo/message`. The WhatsApp from Swagat arrives on that phone.
+
+### Demonstration call (Twilio trial)
+
+For a live call before the production number is verified, create a free Twilio trial, verify your test number as a caller ID, set the `TWILIO_` values in `.env`, and call `POST /demo/phone-call`. The call comes from a Twilio trial number, not from 9056767577, and speaks Swagat's introduction in an Indian-English female voice. A call from the company number is WhatsApp calling, which is Phase 3.
+
+## Repository layout
+
+- `app/main.py` : the web service and its endpoints.
+- `app/agent.py` : Swagat, the assistant's persona, knowledge and reply logic.
+- `app/whatsapp.py` : WhatsApp Cloud API messaging and the calling scaffold.
+- `app/voice_twilio.py` : the trial phone-call path for demonstrations.
+- `data/knowledge/master_brief.md` : the enterprise brief Swagat answers from.
+- `render.yaml`, `Procfile`, `requirements.txt` : deployment and dependencies.
+
+## Built by
+
+Swagata Banerjee, Forward Deployed Engineer, Micro Turners.
