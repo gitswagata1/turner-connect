@@ -1,0 +1,4 @@
+Turner Connect sample status (placeholder, replace with a real Excel or CSV source in Phase 2).
+
+This is sample text so the chatbot has something to return during testing.
+It is not real Micro Turners data.
